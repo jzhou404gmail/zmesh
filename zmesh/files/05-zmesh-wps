@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# OpenWrt's procd button handler runs /etc/rc.button/wps, which only iterates
+# /etc/rc.wps/*.  The zmesh packages install their button handlers under
+# /etc/hotplug.d/button, which is not called on that path, so the physical
+# WPS/MESH button never opens the pairing window.
+#
+# Run the role-appropriate handler before the stock 40-wps_ap/50-wps_sta
+# scripts.  Consume the event only when ZMesh handled it; when ZMesh is
+# disabled, return non-zero and keep the stock WPS behaviour.
+
+case "$ACTION" in
+	released|timeout) ;;
+	*) exit 1 ;;
+esac
+
+[ "$(uci -q get zmesh.global.enabled)" = "1" ] || exit 1
+
+role=$(uci -q get zmesh.global.role)
+fttr_slave=$(uci -q get zmesh.global.fttr_slave)
+case "$role:$fttr_slave" in
+	agent:*|*:1)
+		[ -x /etc/hotplug.d/button/55-zmesh-agent-wps ] || exit 1
+		/etc/hotplug.d/button/55-zmesh-agent-wps
+		exit 0
+		;;
+esac
+
+if [ -x /usr/bin/zmesh-ctl ] && [ -S /var/run/zmesh/zmeshd.sock ] && \
+   [ -x /etc/hotplug.d/button/50-zmesh-wps ]; then
+	/etc/hotplug.d/button/50-zmesh-wps
+	exit 0
+fi
+
+exit 1

@@ -299,6 +299,7 @@ define Package/zmeshd/install
 		$(1)/etc/config \
 		$(1)/etc/init.d \
 		$(1)/etc/hotplug.d/button \
+		$(1)/etc/rc.wps \
 		$(1)/etc/hotplug.d/ieee80211 \
 		$(1)/etc/hotplug.d/ntp \
 		$(1)/etc/uci-defaults \
@@ -311,6 +312,7 @@ define Package/zmeshd/install
 	$(INSTALL_BIN) ./files/zmesh-sched.init $(1)/etc/init.d/zmesh-sched
 	$(INSTALL_BIN) ./files/50-zmesh-sched-ntp $(1)/etc/hotplug.d/ntp/50-zmesh-sched
 	$(INSTALL_BIN) ./files/50-zmesh-wps $(1)/etc/hotplug.d/button/50-zmesh-wps
+	$(INSTALL_BIN) ./files/05-zmesh-wps $(1)/etc/rc.wps/05-zmesh-wps
 	$(INSTALL_BIN) ./files/20-zmesh-local-wifi $(1)/etc/hotplug.d/ieee80211/20-zmesh-local-wifi
 	$(INSTALL_BIN) ./files/90-zmesh-migrate $(1)/etc/uci-defaults/90-zmesh-migrate
 	$(INSTALL_BIN) ./files/zmesh-compile-cfg.uc $(1)/usr/libexec/zmesh/zmesh-compile-cfg
